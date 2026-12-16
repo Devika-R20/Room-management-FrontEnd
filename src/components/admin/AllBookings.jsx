@@ -15,10 +15,12 @@ export default function AllBookings() {
 
   return (
     <>
-      <h2 className="spaced">All bookings</h2>
       <ErrorMessage message={error} />
+      {bookings.length === 0 && !error && (
+        <div className="empty"><div className="empty-ico">📭</div><p>No bookings yet.</p></div>
+      )}
       <div className="grid">
-        {bookings.map((b) => <BookingCard key={b.id} booking={b} />)}
+        {bookings.map((b) => <BookingCard key={b.id} booking={b} showUser />)}
       </div>
     </>
   );

@@ -4,7 +4,7 @@ import { FIELDS } from "../../api/fields";
 import { useAuth } from "../../context/AuthContext";
 import ErrorMessage from "../common/ErrorMessage";
 
-export default function BookingForm({ room, onDone, onCancel }) {
+export default function BookingForm({ room, onDone, onBack }) {
   const { token } = useAuth();
   const [date, setDate] = useState("");
   const [start, setStart] = useState("");
@@ -33,16 +33,17 @@ export default function BookingForm({ room, onDone, onCancel }) {
   return (
     <form className="card auth" onSubmit={handleSubmit}>
       <h2>Book {room.roomName || room.name}</h2>
+      <p className="muted">{room.roomNumber} · capacity {room.capacity}</p>
       <ErrorMessage message={error} />
       <label>Date</label>
-      <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
+      <input type="date" required min={new Date().toLocaleDateString("en-CA")} value={date} onChange={(e) => setDate(e.target.value)} />
       <label>Start time</label>
       <input type="time" required value={start} onChange={(e) => setStart(e.target.value)} />
       <label>End time</label>
       <input type="time" required value={end} onChange={(e) => setEnd(e.target.value)} />
       <div className="row">
         <button className="btn">Confirm</button>
-        <button type="button" className="btn alt" onClick={onCancel}>Back</button>
+        <button type="button" className="btn alt" onClick={onBack}>Back</button>
       </div>
     </form>
   );

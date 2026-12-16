@@ -18,7 +18,8 @@ export default function LoginForm({ switchToRegister }) {
 
   return (
     <form className="card auth" onSubmit={handleSubmit}>
-      <h2>Sign in</h2>
+      <h2>Welcome back</h2>
+      <p className="muted">Sign in to book a room.</p>
       <ErrorMessage message={error} />
       <label>Email</label>
       <input type="email" required value={form.email}

@@ -1,25 +1,36 @@
 import { useAuth } from "../../context/AuthContext";
 
-export default function Header({ page, setPage }) {
-  const { token, role, logout } = useAuth();
+export default function Header({ page, navigate }) {
+  const { token, role, email, logout } = useAuth();
+  const active = page === "book" ? "rooms" : page;
   const tabs = [
     ["rooms", "Rooms"],
     ["bookings", "My bookings"],
     ...(role === "ADMIN" ? [["admin", "Admin"]] : []),
   ];
 
+  const handleLogout = () => { logout(); window.location.hash = "/rooms"; };
+
   return (
     <header>
-      <h1>Room Booking</h1>
+      <a className="brand" onClick={() => navigate("rooms")}>
+        <span className="logo">🏢</span> Room Booking
+      </a>
       {token && (
-        <nav>
-          {tabs.map(([key, label]) => (
-            <button key={key} className={page === key ? "on" : ""} onClick={() => setPage(key)}>
-              {label}
-            </button>
-          ))}
-          <button onClick={logout}>Log out</button>
-        </nav>
+        <>
+          <nav>
+            {tabs.map(([key, label]) => (
+              <button key={key} className={active === key ? "on" : ""} onClick={() => navigate(key)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+          <div className="user">
+            {email && <span className="user-name">{email}</span>}
+            {role && <span className="pill">{role}</span>}
+            <button className="logout" onClick={handleLogout}>Log out</button>
+          </div>
+        </>
       )}
     </header>
   );

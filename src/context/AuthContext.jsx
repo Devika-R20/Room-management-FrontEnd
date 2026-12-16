@@ -4,18 +4,20 @@ import { FIELDS } from "../api/fields";
 
 const AuthContext = createContext(null);
 
-function readRole(token) {
+function readClaims(token) {
   try {
     const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    return JSON.parse(atob(payload)).role || null;
+    return JSON.parse(atob(payload));
   } catch {
-    return null;
+    return {};
   }
 }
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(sessionStorage.getItem("token"));
-  const role = token ? readRole(token) : null;
+  const claims = token ? readClaims(token) : {};
+  const role = claims.role || null;
+  const email = claims.sub || null;
 
   const logout = () => {
     sessionStorage.removeItem("token");
@@ -41,7 +43,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ token, role, login, register, logout }}>
+    <AuthContext.Provider value={{ token, role, email, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

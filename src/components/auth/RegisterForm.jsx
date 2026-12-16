@@ -19,6 +19,7 @@ export default function RegisterForm({ switchToLogin }) {
   return (
     <form className="card auth" onSubmit={handleSubmit}>
       <h2>Create account</h2>
+      <p className="muted">Register to start booking rooms.</p>
       <ErrorMessage message={error} />
       <label>Name</label>
       <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />

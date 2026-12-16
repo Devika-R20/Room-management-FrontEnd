@@ -1,33 +1,59 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "./context/AuthContext";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import LoginForm from "./components/auth/LoginForm";
 import RegisterForm from "./components/auth/RegisterForm";
 import RoomList from "./components/rooms/RoomList";
+import BookingForm from "./components/rooms/BookingForm";
 import MyBookings from "./components/bookings/MyBookings";
 import AdminPanel from "./components/admin/AdminPanel";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 
+const PAGES = ["rooms", "book", "bookings", "admin"];
+
+// The page lives in the URL hash (#/rooms, #/bookings ...), so the browser's
+// Back / Forward buttons work and a refresh keeps you on the same page.
+const readPage = () => {
+  const name = window.location.hash.replace(/^#\/?/, "");
+  return PAGES.includes(name) ? name : "rooms";
+};
+
+function usePage() {
+  const [page, setPage] = useState(readPage);
+  useEffect(() => {
+    const onChange = () => setPage(readPage());
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
+  const navigate = (name) => { window.location.hash = "/" + name; };
+  return [page, navigate];
+}
+
 export default function App() {
   const { token } = useAuth();
-  const [page, setPage] = useState("rooms");
+  const [page, navigate] = usePage();
   const [showRegister, setShowRegister] = useState(false);
   const [notice, setNotice] = useState("");
+  const [room, setRoom] = useState(null);
 
   const authScreen = showRegister
     ? <RegisterForm switchToLogin={() => setShowRegister(false)} />
     : <LoginForm switchToRegister={() => setShowRegister(true)} />;
 
+  const openBooking = (r) => { setRoom(r); setNotice(""); navigate("book"); };
+  const bookingDone = () => { setNotice("Booking confirmed."); navigate("bookings"); };
+
   return (
     <>
-      <Header page={page} setPage={setPage} />
+      <Header page={page} navigate={navigate} />
       <main>
         <ProtectedRoute fallback={authScreen}>
-          {page === "rooms" && (
-            <RoomList onBooked={() => { setNotice("Booking created."); setPage("bookings"); }} />
+          {(page === "rooms" || (page === "book" && !room)) && <RoomList onBook={openBooking} />}
+          {page === "book" && room && (
+            <BookingForm room={room} onDone={bookingDone} onBack={() => window.history.back()} />
           )}
-          {page === "bookings" && <MyBookings notice={notice} />}
+          {page === "bookings" && <MyBookings notice={notice} clearNotice={() => setNotice("")} />}
           {page === "admin" && (
             <ProtectedRoute adminOnly><AdminPanel /></ProtectedRoute>
           )}
