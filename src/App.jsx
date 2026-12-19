@@ -31,11 +31,19 @@ function usePage() {
 }
 
 export default function App() {
-  const { token } = useAuth();
+  const { token, role } = useAuth();                       // CHANGED: added role
   const [page, navigate] = usePage();
   const [showRegister, setShowRegister] = useState(false);
   const [notice, setNotice] = useState("");
   const [room, setRoom] = useState(null);
+
+  // ADDED: send admins to the Admin page after login
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (token && role === "ADMIN" && (!hash || hash === "#/rooms")) {
+      navigate("admin");
+    }
+  }, [token, role]);
 
   const authScreen = showRegister
     ? <RegisterForm switchToLogin={() => setShowRegister(false)} />
@@ -53,7 +61,12 @@ export default function App() {
           {page === "book" && room && (
             <BookingForm room={room} onDone={bookingDone} onBack={() => window.history.back()} />
           )}
-          {page === "bookings" && <MyBookings notice={notice} clearNotice={() => setNotice("")} />}
+          {/* CHANGED: admins can't use personal bookings (backend allows USER only) */}
+          {page === "bookings" && (
+            role === "ADMIN"
+              ? <p className="muted">Admins don't have personal bookings. Use the Admin tab.</p>
+              : <MyBookings notice={notice} clearNotice={() => setNotice("")} />
+          )}
           {page === "admin" && (
             <ProtectedRoute adminOnly><AdminPanel /></ProtectedRoute>
           )}
